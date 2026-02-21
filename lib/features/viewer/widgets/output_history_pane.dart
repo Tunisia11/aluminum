@@ -43,95 +43,104 @@ class OutputHistoryPane extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFD5E4EC)),
       ),
-      child: Column(
-        children: <Widget>[
+      child: CustomScrollView(
+        slivers: <Widget>[
           if (hasComparison) ...<Widget>[
-            Padding(
+            SliverPadding(
               padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
-              child: _buildComparisonCard(entries[0], entries[1]),
+              sliver: SliverToBoxAdapter(
+                child: _buildComparisonCard(entries[0], entries[1]),
+              ),
             ),
-            const Divider(height: 1, color: Color(0xFFD5E4EC)),
+            const SliverToBoxAdapter(
+              child: Divider(height: 1, color: Color(0xFFD5E4EC)),
+            ),
           ],
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.all(10),
-              itemCount: entries.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final item = entries[index];
-                final modelRef =
-                    (item.modelLocalPath?.trim().isNotEmpty ?? false)
-                    ? item.modelLocalPath!
-                    : item.modelUrl;
-                final hasVideo =
-                    item.videoUrl != null && item.videoUrl!.trim().isNotEmpty;
-                final videoRef =
-                    (item.videoLocalPath?.trim().isNotEmpty ?? false)
-                    ? item.videoLocalPath!
-                    : item.videoUrl;
+          SliverPadding(
+            padding: const EdgeInsets.all(10),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final itemIndex = index ~/ 2;
+                  if (index.isOdd) {
+                    return const SizedBox(height: 8);
+                  }
+                  final item = entries[itemIndex];
+                  final modelRef =
+                      (item.modelLocalPath?.trim().isNotEmpty ?? false)
+                      ? item.modelLocalPath!
+                      : item.modelUrl;
+                  final hasVideo =
+                      item.videoUrl != null && item.videoUrl!.trim().isNotEmpty;
+                  final videoRef =
+                      (item.videoLocalPath?.trim().isNotEmpty ?? false)
+                      ? item.videoLocalPath!
+                      : item.videoUrl;
 
-                return Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFD8E6EE)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        item.prompt,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF1E3F52),
+                  return Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFD8E6EE)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          item.prompt,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1E3F52),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _formatDate(item.createdAt),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF5C778A),
+                        const SizedBox(height: 4),
+                        Text(
+                          _formatDate(item.createdAt),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF5C778A),
+                          ),
                         ),
-                      ),
-                      finalMetadataRow(item),
-                      const SizedBox(height: 8),
-                      _pathRow(
-                        label: 'Model',
-                        value: modelRef,
-                        onCopy: () => _copy(modelRef),
-                        onOpenLocal:
-                            (item.modelLocalPath?.trim().isNotEmpty ?? false)
-                            ? () => _open(item.modelLocalPath!)
-                            : null,
-                        onDownload: item.modelUrl.trim().isNotEmpty
-                            ? () => _open(item.modelUrl)
-                            : null,
-                      ),
-                      if (hasVideo && videoRef != null) ...<Widget>[
-                        const SizedBox(height: 6),
+                        finalMetadataRow(item),
+                        const SizedBox(height: 8),
                         _pathRow(
-                          label: 'Video',
-                          value: videoRef,
-                          onCopy: () => _copy(videoRef),
+                          label: 'Model',
+                          value: modelRef,
+                          onCopy: () => _copy(modelRef),
                           onOpenLocal:
-                              (item.videoLocalPath?.trim().isNotEmpty ?? false)
-                              ? () => _open(item.videoLocalPath!)
+                              (item.modelLocalPath?.trim().isNotEmpty ?? false)
+                              ? () => _open(item.modelLocalPath!)
                               : null,
-                          onDownload:
-                              (item.videoUrl?.trim().isNotEmpty ?? false)
-                              ? () => _open(item.videoUrl!)
+                          onDownload: item.modelUrl.trim().isNotEmpty
+                              ? () => _open(item.modelUrl)
                               : null,
                         ),
+                        if (hasVideo && videoRef != null) ...<Widget>[
+                          const SizedBox(height: 6),
+                          _pathRow(
+                            label: 'Video',
+                            value: videoRef,
+                            onCopy: () => _copy(videoRef),
+                            onOpenLocal:
+                                (item.videoLocalPath?.trim().isNotEmpty ?? false)
+                                ? () => _open(item.videoLocalPath!)
+                                : null,
+                            onDownload:
+                                (item.videoUrl?.trim().isNotEmpty ?? false)
+                                ? () => _open(item.videoUrl!)
+                                : null,
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
-                );
-              },
+                    ),
+                  );
+                },
+                childCount: entries.length * 2 - (entries.isEmpty ? 0 : 1),
+              ),
             ),
           ),
         ],
