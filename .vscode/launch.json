@@ -1,0 +1,42 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter (macOS, prompt defines)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "macos",
+      "toolArgs": [
+        "--dart-define=COMPANY_NAME=Aluminum Co.",
+        "--dart-define=REPLICATE_API_TOKEN=${input:replicate_api_token}",
+        "--dart-define=REPLICATE_3D_MODEL=tencent/hunyuan-3d-3.1",
+        "--dart-define=REPLICATE_3D_PROMPT_KEY=prompt",
+        "--dart-define=REPLICATE_3D_IMAGE_KEY=image",
+        "--dart-define=REPLICATE_3D_OUTPUT_FORMAT_KEY=",
+        "--dart-define=REPLICATE_3D_OUTPUT_FORMAT_VALUE=",
+        "--dart-define=REPLICATE_VIDEO_VERSION=${input:replicate_video_version}",
+        "--dart-define=REPLICATE_VIDEO_MODEL_URL_KEY=image",
+        "--dart-define=REPLICATE_VIDEO_END_IMAGE_KEY=last_frame_image",
+        "--dart-define=REPLICATE_VIDEO_CAMERA_FIXED_KEY=camera_fixed",
+        "--dart-define=REPLICATE_VIDEO_CAMERA_FIXED_VALUE=true",
+        "--dart-define=REPLICATE_API_BASE_URL=https://api.replicate.com/v1/",
+        "--dart-define=REPLICATE_TIMEOUT_MS=900000",
+        "--dart-define=ENABLE_VIDEO_GENERATION=true"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "replicate_api_token",
+      "type": "promptString",
+      "description": "Replicate API token (starts with r8_)",
+      "password": true
+    },
+    {
+      "id": "replicate_video_version",
+      "type": "promptString",
+      "description": "Replicate video model version ID",
+      "default": "78c1986fecf4df185593bbf148a0ed5b4b18b7e0e0f34cc3e32c68cdfa9536ba"
+    }
+  ]
+}
